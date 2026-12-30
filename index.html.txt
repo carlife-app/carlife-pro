@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1d4ed8" />
+  <title>CarLife Pro - カーライフ診断 &amp; ローンシミュレーター</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%232563eb'/%3E%3Cstop offset='100%25' stop-color='%230ea5e9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M14 38l5-12c1-2 3-4 6-4h14c3 0 5 2 6 4l5 12v8a3 3 0 0 1-3 3h-2a3 3 0 0 1-3-3v-2H22v2a3 3 0 0 1-3 3h-2a3 3 0 0 1-3-3v-8z' fill='%23fff'/%3E%3Ccircle cx='22' cy='38' r='3' fill='%232563eb'/%3E%3Ccircle cx='42' cy='38' r='3' fill='%232563eb'/%3E%3Cpath d='M18 18l8-6 6 4 10-8' fill='none' stroke='%23bae6fd' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --ui-scale: 1;
+    }
+    html {
+      font-size: calc(16px * var(--ui-scale));
+    }
+    @supports (zoom: 1) {
+      .scale-target {
+        zoom: var(--ui-scale);
+      }
+      html {
+        font-size: 16px;
+      }
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background: #eff6ff;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .app-card {
+      background: #ffffff;
+      border: 1px solid #dbeafe;
+      border-radius: 1rem;
+      box-shadow: 0 2px 10px rgba(29, 78, 216, 0.06);
+    }
+    .bottom-nav-shadow {
+      box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.08);
+    }
+    @media (max-width: 767px) {
+      input, select, button {
+        font-size: 16px !important;
+        min-height: 44px;
+      }
+      input[type="checkbox"] {
+        min-height: 22px;
+        width: 22px;
+        height: 22px;
+        flex-shrink: 0;
+        accent-color: #2563eb;
+      }
+    }
+  </style>
+</head>
+<body class="text-slate-800 pb-24">
+  <header class="sticky top-0 z-30 bg-gradient-to-r from-blue-800 via-blue-700 to-sky-600 text-white shadow-md">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-white/15 backdrop-blur flex items-center justify-center shrink-0 ring-1 ring-white/30">
+          <svg class="w-7 h-7" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M12 40l5.5-12.5C18.7 24.8 21.3 23 24.2 23h15.6c2.9 0 5.5 1.8 6.7 4.5L52 40v8a3 3 0 0 1-3 3h-2a3 3 0 0 1-3-3v-2H20v2a3 3 0 0 1-3 3h-2a3 3 0 0 1-3-3v-8z" fill="#ffffff"/>
+            <path d="M21 28h22l3 7H18l3-7z" fill="#1d4ed8" fill-opacity="0.85"/>
+            <circle cx="21" cy="40.5" r="3" fill="#0ea5e9"/>
+            <circle cx="43" cy="40.5" r="3" fill="#0ea5e9"/>
+            <path d="M16 17l9-6 6.5 4.5L46 7" stroke="#bae6fd" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M40 7h6v6" stroke="#bae6fd" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold leading-tight truncate">CarLife Pro</h1>
+          <p class="text-[11px] text-blue-100 truncate">カーライフ診断 &amp; ローン試算</p>
+        </div>
+      </div>
+
+      <div class="inline-flex items-center bg-blue-900/50 rounded-full p-0.5 ring-1 ring-white/20 shrink-0" role="group" aria-label="表示倍率">
+        <button type="button" data-scale="1" class="scale-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-white text-blue-800">標準</button>
+        <button type="button" data-scale="1.15" class="scale-btn px-2.5 py-1 rounded-full text-[11px] font-bold text-blue-100">大</button>
+        <button type="button" data-scale="1.3" class="scale-btn px-2.5 py-1 rounded-full text-[11px] font-bold text-blue-100">特大</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="scale-target max-w-3xl mx-auto px-3 sm:px-4 pt-4 space-y-4">
+    <div class="rounded-2xl bg-gradient-to-br from-blue-600 to-sky-500 text-white p-4 shadow-sm flex items-center justify-between gap-3">
+      <div>
+        <span class="inline-block text-[10px] font-bold tracking-wider uppercase bg-white/20 px-2 py-0.5 rounded-full mb-1">国産主要8メーカー対応</span>
+        <p class="text-sm font-bold leading-snug">買い替え時期・燃費差・ローンをひと目で診断</p>
+      </div>
+      <div class="text-right shrink-0">
+        <p class="text-[11px] text-blue-100">現在の下取り目安</p>
+        <p id="headerTradeInBadge" class="text-lg font-extrabold leading-none mt-0.5">-- 万円</p>
+      </div>
+    </div>
+
+    <section id="tabDiagnose" class="app-card p-4 sm:p-5 space-y-4">
+      <div class="flex items-center gap-2 border-b border-blue-100 pb-2.5">
+        <span class="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 font-bold text-sm flex items-center justify-center">1</span>
+        <h2 class="font-bold text-base sm:text-lg text-slate-900">現在の車：下取り＆買い替え診断</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
+        <label class="block font-medium text-slate-700">現在のメーカー
+          <select id="currentMaker" class="w-full border border-slate-300 rounded-xl p-2.5 mt-1 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="all">すべて</option>
+          </select>
+        </label>
+        <label class="block font-medium text-slate-700">現在の車種（リセール反映）
+          <select id="carId" class="w-full border border-slate-300 rounded-xl p-2.5 mt-1 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="other">その他・不明（標準）</option>
+          </select>
+        </label>
+        <label class="block font-medium text-slate-700">購入時価格 (万円・空欄で目安)
+          <input id="basePriceMan" type="number" placeholder="自動目安" class="w-full border border-slate-300 rounded-xl p-2.5 mt-1 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </label>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+        <label class="block font-medium text-slate-700">経過年数 (年)<input id="age" type="number" value="8" class="w-full border border-slate-300 rounded-xl p-2.5 mt-1 focus:outline-none focus:ring-2 focus:ring-blue-500" /></label>
+        <label class="block font-medium text-slate-700">走行距離 (km)<input id="mileage" type="number" value="85000" class="w-full border border-slate-300 rounded-xl p-2.5 mt-1 focus:outline-none focus:ring-2 focus:ring-blue-500" /></label>
+        <label class="block font-medium text-slate-700">次回車検まで (ヶ月)<input id="monthsToInspection" type="number" value="5" class="w-full border border-slate-300 rounded-xl p-2.5 mt-1 focus:outline-none focus:ring-2 focus:ring-blue-500" /></label>
+      </div>
+
+      <div class="bg-blue-50/70 border border-blue-100 rounded-xl p-3 space-y-2">
+        <p class="text-xs font-bold text-blue-900">現在の燃費・燃料コスト（全タブの経済効果に連動）</p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
+          <label class="block text-slate-700">現在の実燃費 (km/L)
+            <input id="currentFuel" type="number" step="0.1" placeholder="車種目安を自動適用" class="w-full border border-blue-200 rounded-xl p-2.5 mt-1 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </label>
+          <label class="block text-slate-700">年間走行距離 (km)
+            <input id="currentAnnualKm" type="number" value="10000" class="w-full border border-blue-200 rounded-xl p-2.5 mt-1 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </label>
+          <label class="block text-slate-700">ガソリン単価 (円/L)
+            <input id="currentGasPriceYen" type="number" value="175" class="w-full border border-blue-200 rounded-xl p-2.5 mt-1 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </label>
+        </div>
+      </div>
+
+      <div class="text-sm">
+        <p class="font-semibold text-slate-800 mb-2">次回車検の懸念事項</p>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50"><input type="checkbox" name="concern" value="tire" />タイヤ摩耗</label>
+          <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50"><input type="checkbox" name="concern" value="brake" />ブレーキ</label>
+          <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50"><input type="checkbox" name="concern" value="battery" />バッテリー</label>
+          <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50"><input type="checkbox" name="concern" value="aircon" />エアコン</label>
+          <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50"><input type="checkbox" name="concern" value="engine" />異音・足回り</label>
+          <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50"><input type="checkbox" name="concern" value="oil" />オイル漏れ</label>
+        </div>
+      </div>
+
+      <div class="text-sm">
+        <label class="block font-medium text-slate-700">想定下取り額を手動調整 (万円・空欄なら自動算出)
+          <input id="manualTradeIn" type="number" placeholder="自動算出" class="w-full sm:w-64 border border-slate-300 rounded-xl p-2.5 mt-1 block focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </label>
+      </div>
+
+      <button id="btnDiagnose" type="button" class="w-full bg-gradient-to-r from-blue-700 to-blue-500 text-white py-3 rounded-xl font-bold shadow hover:from-blue-800 hover:to-blue-600 transition">
+        根拠を深掘り診断する
+      </button>
+
+      <div id="diagnoseResult" class="hidden space-y-3"></div>
+
+      <div class="bg-gradient-to-r from-sky-50 to-blue-50 border border-blue-200 rounded-xl p-3.5 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-bold bg-blue-600 text-white px-2 py-0.5 rounded-full">PR</span>
+          <span class="text-[11px] text-blue-800 font-semibold">高く売って維持費を下げる</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <a id="linkAppraisal" href="#" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between bg-white border border-blue-200 rounded-xl px-3 py-2.5 text-xs font-bold text-blue-800 hover:bg-blue-50">
+            <span>愛車の無料一括査定で相場を見る</span>
+            <span>↗</span>
+          </a>
+          <a id="linkInsurance" href="#" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between bg-white border border-blue-200 rounded-xl px-3 py-2.5 text-xs font-bold text-blue-800 hover:bg-blue-50">
+            <span>自動車保険を一括見積もり</span>
+            <span>↗</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section id="tabRecommend" class="hidden app-card p-4 sm:p-5 space-y-4">
+      <div class="flex items-center gap-2 border-b border-blue-100 pb-2.5">
+        <span class="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 font-bold text-sm flex items-center justify-center">2</span>
+        <h2 class="font-bold text-base sm:text-lg text-slate-900">おすすめ車両提案（中古車検索連携）</h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+        <label class="block font-medium text-slate-700">予算 (万円)<input id="budgetMan" type="number" value="250" class="w-full border border-slate-300 rounded-xl p-2.5 mt-1 focus:outline-none focus:ring-2 focus:ring-blue-500" /></label>
+        <label class="block font-medium text-slate-700">メーカー
+          <select id="recMaker" class="w-full border border-slate-300 rounded-xl p-2.5 mt-1 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="any">指定なし</option>
+          </select>
+        </label>
+        <label class="block font-medium text-slate-700">ボディタイプ
+          <select id="bodyType" class="w-full border border-slate-300 rounded-xl p-2.5 mt-1 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="any">指定なし</option>
+            <option value="kei">軽自動車</option>
+            <option value="compact">コンパクト</option>
+            <option value="minivan">ミニバン</option>
+            <option value="suv">SUV</option>
+            <option value="sedan">セダン</option>
+            <option value="wagon">ワゴン</option>
+            <option value="van">バン</option>
+            <option value="coupe">クーペ</option>
+          </select>
+        </label>
+        <label class="block font-medium text-slate-700">最低乗車人数
+          <select id="minSeats" class="w-full border border-slate-300 rounded-xl p-2.5 mt-1 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="2">2人以上</option>
+            <option value="4" selected>4人以上</option>
+            <option value="5">5人以上</option>
+            <option value="7">7人以上</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="text-sm">
+        <p class="font-semibold text-slate-800 mb-2">主な用途（複数選択可）</p>
+        <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
+          <label class="flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50"><input type="checkbox" name="purpose" value="commute" checked />通勤</label>
+          <label class="flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50"><input type="checkbox" name="purpose" value="shopping" />買い物</label>
+          <label class="flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50"><input type="checkbox" name="purpose" value="family" />ファミリー</label>
+          <label class="flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50"><input type="checkbox" name="purpose" value="long" />長距離</label>
+          <label class="flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50"><input type="checkbox" name="purpose" value="snow" />雪道</label>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+        <label class="block font-medium text-slate-700">駆動方式
+          <select id="drivetrain" class="w-full border border-slate-300 rounded-xl p-2.5 mt-1 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="any">指定なし</option>
+            <option value="4wd">4WD優先</option>
+          </select>
+        </label>
+        <label class="flex items-center gap-2.5 pt-2 md:pt-6">
+          <input id="slideDoorRequired" type="checkbox" />スライドドア必須
+        </label>
+        <label class="flex items-center gap-2.5 pt-2 md:pt-6">
+          <input id="safetyRequired" type="checkbox" />安全装備重視
+        </label>
+        <label class="flex items-center gap-2.5 pt-2 md:pt-6 font-semibold text-blue-700">
+          <input id="sunroofRequired" type="checkbox" />サンルーフ必須
+        </label>
+      </div>
+
+      <div class="bg-blue-50/70 border border-blue-100 rounded-xl p-3 space-y-2.5 text-sm">
+        <p class="text-xs font-bold text-blue-900">中古車検索条件（カーセンサー・グーネットに反映）</p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <label class="block text-slate-700">エリア
+            <select id="prefecture" class="w-full border border-blue-200 rounded-xl p-2 mt-1 bg-white">
+              <option value="all">全国</option>
+              <option value="北海道">北海道</option>
+              <option value="宮城県">宮城県</option>
+              <option value="福島県">福島県</option>
+              <option value="東京都">東京都</option>
+              <option value="神奈川県">神奈川県</option>
+              <option value="埼玉県">埼玉県</option>
+              <option value="千葉県">千葉県</option>
+              <option value="愛知県">愛知県</option>
+              <option value="大阪府">大阪府</option>
+              <option value="福岡県">福岡県</option>
+            </select>
+          </label>
+          <label class="block text-slate-700">年式
+            <select id="maxYearOld" class="w-full border border-blue-200 rounded-xl p-2 mt-1 bg-white">
+              <option value="">指定なし</option>
+              <option value="3">3年落ち以内</option>
+              <option value="5">5年落ち以内</option>
+              <option value="7">7年落ち以内</option>
+              <option value="10">10年落ち以内</option>
+            </select>
+          </label>
+          <label class="block text-slate-700">走行距離
+            <select id="maxMileageMan" class="w-full border border-blue-200 rounded-xl p-2 mt-1 bg-white">
+              <option value="">指定なし</option>
+              <option value="3">3万km以下</option>
+              <option value="5">5万km以下</option>
+              <option value="7">7万km以下</option>
+              <option value="10">10万km以下</option>
+            </select>
+          </label>
+        </div>
+        <div class="flex flex-wrap gap-4 pt-1">
+          <label class="flex items-center gap-2"><input id="noRepairRequired" type="checkbox" checked />修復歴なしのみ</label>
+          <label class="flex items-center gap-2"><input id="inspectionIncluded" type="checkbox" />車検あり（整備付）</label>
+        </div>
+      </div>
+
+      <div class="text-sm">
+        <p class="font-semibold text-slate-800 mb-2">重視ポイント（複数選択可）</p>
+        <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
+          <label class="flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50"><input type="checkbox" name="point" value="fuel" />燃費</label>
+          <label class="flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50"><input type="checkbox" name="point" value="space" />室内空間</label>
+          <label class="flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50"><input type="checkbox" name="point" value="compact" />小回り</label>
+          <label class="flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50"><input type="checkbox" name="point" value="design" />デザイン</label>
+          <label class="flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50"><input type="checkbox" name="point" value="safety" />安全性能</label>
+        </div>
+      </div>
+
+      <button id="btnRecommend" type="button" class="w-full bg-gradient-to-r from-blue-700 to-sky-500 text-white py-3 rounded-xl font-bold shadow hover:from-blue-800 hover:to-sky-600 transition">
+        おすすめを検索（上位10台・燃費比較つき）
+      </button>
+
+      <div id="recommendResult" class="space-y-3 text-sm"></div>
+    </section>
+
+    <section id="tabLoan" class="hidden app-card p-4 sm:p-5 space-y-4">
+      <div class="flex items-center justify-between gap-2 border-b border-blue-100 pb-2.5">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 font-bold text-sm flex items-center justify-center shrink-0">3</span>
+          <div class="min-w-0">
+            <h2 class="font-bold text-base sm:text-lg text-slate-900">ローン &amp; 経済効果試算</h2>
+            <p id="selectedVehicleLabel" class="text-xs text-blue-700 font-semibold truncate"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+        <label class="block font-medium text-slate-700">車両価格 (万円)<input id="simPrice" type="number" value="200" class="w-full border border-slate-300 rounded-xl p-2.5 mt-1 focus:outline-none focus:ring-2 focus:ring-blue-500" /></label>
+        <label class="block font-medium text-slate-700">頭金 (万円)<input id="simDown" type="number" value="20" class="w-full border border-slate-300 rounded-xl p-2.5 mt-1 focus:outline-none focus:ring-2 focus:ring-blue-500" /></label>
+        <label class="block font-medium text-slate-700">下取り額 (万円)<input id="simTradeIn" type="number" value="30" class="w-full border border-slate-300 rounded-xl p-2.5 mt-1 focus:outline-none focus:ring-2 focus:ring-blue-500" /></label>
+        <label class="block font-medium text-slate-700">年利 (%)<input id="simRate" type="number" step="0.1" value="2.9" class="w-full border border-slate-300 rounded-xl p-2.5 mt-1 focus:outline-none focus:ring-2 focus:ring-blue-500" /></label>
+        <label class="block font-medium text-slate-700">返済年数 (年)<input id="simYears" type="number" value="5" class="w-full border border-slate-300 rounded-xl p-2.5 mt-1 focus:outline-none focus:ring-2 focus:ring-blue-500" /></label>
+        <label class="block font-medium text-slate-700">年間走行距離 (km)<input id="simAnnualKm" type="number" value="10000" class="w-full border border-slate-300 rounded-xl p-2.5 mt-1 focus:outline-none focus:ring-2 focus:ring-blue-500" /></label>
+        <label class="block font-medium text-slate-700">提案車の実燃費 (km/L)<input id="simFuel" type="number" step="0.1" value="22.0" class="w-full border border-slate-300 rounded-xl p-2.5 mt-1 focus:outline-none focus:ring-2 focus:ring-blue-500" /></label>
+        <label class="block font-medium text-slate-700">ガソリン代 (円/L)<input id="simGasPrice" type="number" value="175" class="w-full border border-slate-300 rounded-xl p-2.5 mt-1 focus:outline-none focus:ring-2 focus:ring-blue-500" /></label>
+      </div>
+
+      <button id="btnSimulate" type="button" class="w-full bg-gradient-to-r from-blue-700 to-indigo-600 text-white py-3 rounded-xl font-bold shadow hover:from-blue-800 hover:to-indigo-700 transition">
+        シミュレーション実行
+      </button>
+
+      <div id="simResult" class="hidden space-y-3"></div>
+
+      <div class="bg-gradient-to-r from-indigo-50 to-blue-50 border border-blue-200 rounded-xl p-3.5 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-bold bg-indigo-600 text-white px-2 py-0.5 rounded-full">PR</span>
+          <span class="text-[11px] text-indigo-800 font-semibold">金利を下げて月々を節約</span>
+        </div>
+        <a id="linkLoan" href="#" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between bg-white border border-blue-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-indigo-800 hover:bg-blue-50">
+          <span>低金利マイカーローンをまとめて比較する</span>
+          <span>↗</span>
+        </a>
+      </div>
+    </section>
+
+    <div class="rounded-xl border border-dashed border-blue-200 bg-white/70 px-4 py-3 text-center">
+      <p class="text-[10px] font-semibold text-slate-400">スポンサーリンク / 広告スペース</p>
+    </div>
+  </main>
+
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-blue-100 bottom-nav-shadow">
+    <div class="max-w-3xl mx-auto grid grid-cols-3">
+      <button type="button" data-tab="tabDiagnose" class="nav-btn py-2.5 flex flex-col items-center gap-0.5 text-blue-700">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span class="text-[11px] font-bold">診断</span>
+      </button>
+      <button type="button" data-tab="tabRecommend" class="nav-btn py-2.5 flex flex-col items-center gap-0.5 text-slate-400">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+        <span class="text-[11px] font-bold">車を探す</span>
+      </button>
+      <button type="button" data-tab="tabLoan" class="nav-btn py-2.5 flex flex-col items-center gap-0.5 text-slate-400">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8V6m0 10v2m9-6a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span class="text-[11px] font-bold">ローン</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    // ★収益化リンク設定（ご自身のアフィリエイトURLに差し替えてください）
+    const MONETIZE_LINKS = {
+      appraisal: 'https://www.google.com/search?q=' + encodeURIComponent('車 一括査定 無料'),
+      insurance: 'https://www.google.com/search?q=' + encodeURIComponent('自動車保険 一括見積もり 無料'),
+      loan: 'https://www.google.com/search?q=' + encodeURIComponent('マイカーローン 低金利 比較')
+    };
+
+    const CONCERN_COSTS = {
+      tire: 6,
+      brake: 4,
+      battery: 2.5,
+      aircon: 8,
+      engine: 12,
+      oil: 5,
+      other: 3
+    };
+
+    const VEHICLES = [
+      // トヨタ
+      { id: 't_yaris', maker: 'トヨタ', name: 'トヨタ ヤリス', body: 'compact', priceMan: 165, fuel: 35.4, seats: 5, awd: true, slideDoor: false, safety: true, sunroof: false, resaleFactor: 1.10, purpose: ['commute', 'shopping'], points: ['fuel', 'safety', 'compact'] },
+      { id: 't_aqua', maker: 'トヨタ', name: 'トヨタ アクア', body: 'compact', priceMan: 215, fuel: 34.6, seats: 5, awd: true, slideDoor: false, safety: true, sunroof: false, resaleFactor: 1.06, purpose: ['commute', 'shopping'], points: ['fuel', 'safety', 'compact'] },
+      { id: 't_roomy', maker: 'トヨタ', name: 'トヨタ ルーミー', body: 'compact', priceMan: 175, fuel: 18.4, seats: 5, awd: true, slideDoor: true, safety: true, sunroof: false, resaleFactor: 1.08, purpose: ['shopping', 'family'], points: ['slide', 'space', 'compact'] },
+      { id: 't_corolla', maker: 'トヨタ', name: 'トヨタ カローラ', body: 'sedan', priceMan: 220, fuel: 30.2, seats: 5, awd: true, slideDoor: false, safety: true, sunroof: false, resaleFactor: 1.04, purpose: ['commute', 'long'], points: ['fuel', 'safety'] },
+      { id: 't_corolla_touring', maker: 'トヨタ', name: 'トヨタ カローラツーリング', body: 'wagon', priceMan: 230, fuel: 29.5, seats: 5, awd: true, slideDoor: false, safety: true, sunroof: false, resaleFactor: 1.07, purpose: ['long', 'family'], points: ['fuel', 'space', 'safety'] },
+      { id: 't_corolla_cross', maker: 'トヨタ', name: 'トヨタ カローラクロス', body: 'suv', priceMan: 265, fuel: 26.4, seats: 5, awd: true, slideDoor: false, safety: true, sunroof: true, resaleFactor: 1.16, purpose: ['family', 'long', 'snow'], points: ['fuel', 'space', 'safety'] },
+      { id: 't_yariscross', maker: 'トヨタ', name: 'トヨタ ヤリスクロス', body: 'suv', priceMan: 245, fuel: 30.8, seats: 5, awd: true, slideDoor: false, safety: true, sunroof: false, resaleFactor: 1.15, purpose: ['commute', 'long', 'snow'], points: ['fuel', 'safety', 'design'] },
+      { id: 't_raize', maker: 'トヨタ', name: 'トヨタ ライズ', body: 'suv', priceMan: 195, fuel: 28.0, seats: 5, awd: true, slideDoor: false, safety: true, sunroof: false, resaleFactor: 1.12, purpose: ['commute', 'shopping', 'snow'], points: ['compact', 'fuel', 'design'] },
+      { id: 't_rav4', maker: 'トヨタ', name: 'トヨタ RAV4', body: 'suv', priceMan: 340, fuel: 20.6, seats: 5, awd: true, slideDoor: false, safety: true, sunroof: true, resaleFactor: 1.18, purpose: ['long', 'snow', 'family'], points: ['space', 'design', 'safety'] },
+      { id: 't_harrier', maker: 'トヨタ', name: 'トヨタ ハリアー', body: 'suv', priceMan: 360, fuel: 22.3, seats: 5, awd: true, slideDoor: false, safety: true, sunroof: true, resaleFactor: 1.20, purpose: ['long', 'family'], points: ['design', 'safety', 'space'] },
+      { id: 't_landcruiser_250', maker: 'トヨタ', name: 'トヨタ ランドクルーザー250', body: 'suv', priceMan: 540, fuel: 11.0, seats: 7, awd: true, slideDoor: false, safety: true, sunroof: true, resaleFactor: 1.30, purpose: ['snow', 'long', 'family'], points: ['space', 'design', 'safety'] },
+      { id: 't_prius', maker: 'トヨタ', name: 'トヨタ プリウス', body: 'sedan', priceMan: 295, fuel: 32.6, seats: 5, awd: true, slideDoor: false, safety: true, sunroof: true, resaleFactor: 1.14, purpose: ['commute', 'long'], points: ['fuel', 'design', 'safety'] },
+      { id: 't_crown_cross', maker: 'トヨタ', name: 'トヨタ クラウンクロスオーバー', body: 'sedan', priceMan: 440, fuel: 22.4, seats: 5, awd: true, slideDoor: false, safety: true, sunroof: true, resaleFactor: 1.10, purpose: ['long'], points: ['design', 'safety'] },
+      { id: 't_sienta', maker: 'トヨタ', name: 'トヨタ シエンタ', body: 'minivan', priceMan: 240, fuel: 28.2, seats: 7, awd: true, slideDoor: true, safety: true, sunroof: false, resaleFactor: 1.12, purpose: ['family', 'shopping'], points: ['slide', 'fuel', 'space'] },
+      { id: 't_noah', maker: 'トヨタ', name: 'トヨタ ノア', body: 'minivan', priceMan: 320, fuel: 23.4, seats: 8, awd: true, slideDoor: true, safety: true, sunroof: false, resaleFactor: 1.18, purpose: ['family', 'long'], points: ['slide', 'space', 'safety'] },
+      { id: 't_voxy', maker: 'トヨタ', name: 'トヨタ ヴォクシー', body: 'minivan', priceMan: 345, fuel: 23.0, seats: 8, awd: true, slideDoor: true, safety: true, sunroof: false, resaleFactor: 1.22, purpose: ['family', 'long'], points: ['slide', 'space', 'design'] },
+      { id: 't_alphard', maker: 'トヨタ', name: 'トヨタ アルファード', body: 'minivan', priceMan: 560, fuel: 17.5, seats: 8, awd: true, slideDoor: true, safety: true, sunroof: true, resaleFactor: 1.32, purpose: ['family', 'long'], points: ['slide', 'space', 'design'] },
+      { id: 't_vellfire', maker: 'トヨタ', name: 'トヨタ ヴェルファイア', body: 'minivan', priceMan: 650, fuel: 17.5, seats: 7, awd: true, slideDoor: true, safety: true, sunroof: true, resaleFactor: 1.30, purpose: ['family', 'long'], points: ['slide', 'space', 'design'] },
+      { id: 't_hiace', maker: 'トヨタ', name: 'トヨタ ハイエースバン', body: 'van', priceMan: 290, fuel: 12.0, seats: 5, awd: true, slideDoor: true, safety: true, sunroof: false, resaleFactor: 1.28, purpose: ['long', 'snow'], points: ['space', 'slide'] },
+      { id: 't_gr86', maker: 'トヨタ', name: 'トヨタ GR86', body: 'coupe', priceMan: 300, fuel: 12.0, seats: 4, awd: false, slideDoor: false, safety: true, sunroof: false, resaleFactor: 1.18, purpose: ['long'], points: ['design'] },
+
+      // ホンダ
+      { id: 'h_nbox', maker: 'ホンダ', name: 'ホンダ N-BOX', body: 'kei', priceMan: 170, fuel: 21.6, seats: 4, awd: true, slideDoor: true, safety: true, sunroof: false, resaleFactor: 1.16, purpose: ['family', 'shopping', 'commute'], points: ['slide', 'space', 'safety'] },
+      { id: 'h_nwgn', maker: 'ホンダ', name: 'ホンダ N-WGN', body: 'kei', priceMan: 140, fuel: 23.2, seats: 4, awd: true, slideDoor: false, safety: true, sunroof: false, resaleFactor: 1.00, purpose: ['commute', 'shopping'], points: ['compact', 'fuel', 'safety'] },
+      { id: 'h_none', maker: 'ホンダ', name: 'ホンダ N-ONE', body: 'kei', priceMan: 165, fuel: 23.0, seats: 4, awd: true, slideDoor: false, safety: true, sunroof: false, resaleFactor: 1.08, purpose: ['commute', 'shopping'], points: ['design', 'compact', 'safety'] },
+      { id: 'h_nvan', maker: 'ホンダ', name: 'ホンダ N-VAN', body: 'kei', priceMan: 145, fuel: 19.2, seats: 4, awd: true, slideDoor: true, safety: true, sunroof: false, resaleFactor: 1.10, purpose: ['shopping', 'commute'], points: ['space', 'slide', 'compact'] },
+      { id: 'h_fit', maker: 'ホンダ', name: 'ホンダ フィット', body: 'compact', priceMan: 205, fuel: 29.0, seats: 5, awd: true, slideDoor: false, safety: true, sunroof: false, resaleFactor: 0.98, purpose: ['commute', 'shopping'], points: ['fuel', 'space', 'safety'] },
+      { id: 'h_freed', maker: 'ホンダ', name: 'ホンダ フリード', body: 'minivan', priceMan: 265, fuel: 25.4, seats: 7, awd: true, slideDoor: true, safety: true, sunroof: false, resaleFactor: 1.12, purpose: ['family', 'long'], points: ['slide', 'space', 'safety'] },
+      { id: 'h_stepwgn', maker: 'ホンダ', name: 'ホンダ ステップワゴン', body: 'minivan', priceMan: 340, fuel: 20.0, seats: 8, awd: true, slideDoor: true, safety: true, sunroof: false, resaleFactor: 1.12, purpose: ['family', 'long'], points: ['slide', 'space', 'safety'] },
+      { id: 'h_odyssey', maker: 'ホンダ', name: 'ホンダ オデッセイ', body: 'minivan', priceMan: 480, fuel: 19.9, seats: 7, awd: false, slideDoor: true, safety: true, sunroof: false, resaleFactor: 1.08, purpose: ['family', 'long'], points: ['slide', 'space', 'design'] },
+      { id: 'h_vezel', maker: 'ホンダ', name: 'ホンダ ヴェゼル', body: 'suv', priceMan: 280, fuel: 26.0, seats: 5, awd: true, slideDoor: false, safety: true, sunroof: true, resaleFactor: 1.14, purpose: ['commute', 'long', 'snow'], points: ['fuel', 'design', 'safety'] },
+      { id: 'h_wrv', maker: 'ホンダ', name: 'ホンダ WR-V', body: 'suv', priceMan: 220, fuel: 16.4, seats: 5, awd: false, slideDoor: false, safety: true, sunroof: false, resaleFactor: 1.06, purpose: ['family', 'shopping'], points: ['space', 'design'] },
+      { id: 'h_zrv', maker: 'ホンダ', name: 'ホンダ ZR-V', body: 'suv', priceMan: 340, fuel: 22.1, seats: 5, awd: true, slideDoor: false, safety: true, sunroof: false, resaleFactor: 1.10, purpose: ['long', 'snow'], points: ['design', 'safety', 'fuel'] },
+      { id: 'h_civic', maker: 'ホンダ', name: 'ホンダ シビック', body: 'sedan', priceMan: 340, fuel: 24.2, seats: 5, awd: false, slideDoor: false, safety: true, sunroof: true, resaleFactor: 1.12, purpose: ['commute', 'long'], points: ['design', 'safety'] },
+
+      // 日産
+      { id: 'n_dayz', maker: '日産', name: '日産 デイズ', body: 'kei', priceMan: 150, fuel: 23.3, seats: 4, awd: true, slideDoor: false, safety: true, sunroof: false, resaleFactor: 0.96, purpose: ['commute', 'shopping'], points: ['compact', 'safety', 'fuel'] },
+      { id: 'n_roox', maker: '日産', name: '日産 ルークス', body: 'kei', priceMan: 175, fuel: 20.9, seats: 4, awd: true, slideDoor: true, safety: true, sunroof: false, resaleFactor: 1.02, purpose: ['family', 'shopping'], points: ['slide', 'space', 'safety'] },
+      { id: 'n_sakura', maker: '日産', name: '日産 サクラ (EV)', body: 'kei', priceMan: 255, fuel: 30.0, seats: 4, awd: false, slideDoor: false, safety: true, sunroof: false, resaleFactor: 0.95, purpose: ['commute', 'shopping'], points: ['fuel', 'compact', 'safety'] },
+      { id: 'n_note', maker: '日産', name: '日産 ノート', body: 'compact', priceMan: 235, fuel: 28.4, seats: 5, awd: true, slideDoor: false, safety: true, sunroof: false, resaleFactor: 1.02, purpose: ['commute', 'shopping', 'snow'], points: ['fuel', 'safety', 'compact'] },
+      { id: 'n_note_aura', maker: '日産', name: '日産 ノート オーラ', body: 'compact', priceMan: 275, fuel: 27.2, seats: 5, awd: true, slideDoor: false, safety: true, sunroof: false, resaleFactor: 1.05, purpose: ['commute', 'long'], points: ['design', 'safety', 'fuel'] },
+      { id: 'n_serena', maker: '日産', name: '日産 セレナ', body: 'minivan', priceMan: 330, fuel: 20.6, seats: 8, awd: true, slideDoor: true, safety: true, sunroof: false, resaleFactor: 1.12, purpose: ['family', 'long'], points: ['slide', 'space', 'safety'] },
+      { id: 'n_elgrand', maker: '日産', name: '日産 エルグランド', body: 'minivan', priceMan: 410, fuel: 10.0, seats: 8, awd: true, slideDoor: true, safety: true, sunroof: true, resaleFactor: 0.95, purpose: ['family', 'long'], points: ['slide', 'space'] },
+      { id: 'n_kicks', maker: '日産', name: '日産 キックス', body: 'suv', priceMan: 305, fuel: 23.0, seats: 5, awd: true, slideDoor: false, safety: true, sunroof: false, resaleFactor: 1.00, purpose: ['commute', 'snow'], points: ['fuel', 'compact', 'safety'] },
+      { id: 'n_xtrail', maker: '日産', name: '日産 エクストレイル', body: 'suv', priceMan: 375, fuel: 19.7, seats: 7, awd: true, slideDoor: false, safety: true, sunroof: true, resaleFactor: 1.12, purpose: ['snow', 'long', 'family'], points: ['space', 'safety', 'design'] },
+      { id: 'n_caravan', maker: '日産', name: '日産 キャラバン', body: 'van', priceMan: 275, fuel: 11.3, seats: 5, awd: true, slideDoor: true, safety: true, sunroof: false, resaleFactor: 1.14, purpose: ['long', 'snow'], points: ['space', 'slide'] },
+      { id: 'n_skyline', maker: '日産', name: '日産 スカイライン', body: 'sedan', priceMan: 460, fuel: 10.0, seats: 5, awd: false, slideDoor: false, safety: true, sunroof: true, resaleFactor: 0.95, purpose: ['long'], points: ['design', 'safety'] },
+
+      // スズキ
+      { id: 's_alto', maker: 'スズキ', name: 'スズキ アルト', body: 'kei', priceMan: 115, fuel: 27.7, seats: 4, awd: true, slideDoor: false, safety: true, sunroof: false, resaleFactor: 0.94, purpose: ['commute', 'shopping'], points: ['fuel', 'compact'] },
+      { id: 's_wagonr', maker: 'スズキ', name: 'スズキ ワゴンR', body: 'kei', priceMan: 135, fuel: 25.2, seats: 4, awd: true, slideDoor: false, safety: true, sunroof: false, resaleFactor: 0.96, purpose: ['commute', 'shopping'], points: ['fuel', 'compact', 'space'] },
+      { id: 's_wagonr_smile', maker: 'スズキ', name: 'スズキ ワゴンRスマイル', body: 'kei', priceMan: 150, fuel: 25.1, seats: 4, awd: true, slideDoor: true, safety: true, sunroof: false, resaleFactor: 1.02, purpose: ['shopping', 'commute'], points: ['slide', 'design', 'fuel'] },
+      { id: 's_spacia', maker: 'スズキ', name: 'スズキ スペーシア', body: 'kei', priceMan: 165, fuel: 25.1, seats: 4, awd: true, slideDoor: true, safety: true, sunroof: false, resaleFactor: 1.10, purpose: ['family', 'shopping'], points: ['slide', 'space', 'fuel'] },
+      { id: 's_hustler', maker: 'スズキ', name: 'スズキ ハスラー', body: 'kei', priceMan: 155, fuel: 25.0, seats: 4, awd: true, slideDoor: false, safety: true, sunroof: false, resaleFactor: 1.14, purpose: ['commute', 'shopping', 'snow'], points: ['design', 'fuel', 'compact'] },
+      { id: 's_lapin', maker: 'スズキ', name: 'スズキ アルトラパン', body: 'kei', priceMan: 140, fuel: 26.2, seats: 4, awd: true, slideDoor: false, safety: true, sunroof: false, resaleFactor: 1.00, purpose: ['commute', 'shopping'], points: ['design', 'compact', 'fuel'] },
+      { id: 's_jimny', maker: 'スズキ', name: 'スズキ ジムニー', body: 'suv', priceMan: 185, fuel: 16.6, seats: 4, awd: true, slideDoor: false, safety: true, sunroof: false, resaleFactor: 1.32, purpose: ['snow', 'commute'], points: ['design', 'compact'] },
+      { id: 's_jimny_sierra', maker: 'スズキ', name: 'スズキ ジムニーシエラ', body: 'suv', priceMan: 210, fuel: 15.4, seats: 4, awd: true, slideDoor: false, safety: true, sunroof: false, resaleFactor: 1.34, purpose: ['snow', 'long'], points: ['design', 'compact'] },
+      { id: 's_every', maker: 'スズキ', name: 'スズキ エブリイワゴン', body: 'kei', priceMan: 170, fuel: 15.1, seats: 4, awd: true, slideDoor: true, safety: true, sunroof: false, resaleFactor: 1.14, purpose: ['shopping', 'snow'], points: ['space', 'slide'] },
+      { id: 's_swift', maker: 'スズキ', name: 'スズキ スイフト', body: 'compact', priceMan: 190, fuel: 24.5, seats: 5, awd: true, slideDoor: false, safety: true, sunroof: false, resaleFactor: 1.00, purpose: ['commute', 'long'], points: ['compact', 'fuel', 'design'] },
+      { id: 's_solio', maker: 'スズキ', name: 'スズキ ソリオ', body: 'compact', priceMan: 195, fuel: 22.3, seats: 5, awd: true, slideDoor: true, safety: true, sunroof: false, resaleFactor: 1.08, purpose: ['family', 'shopping'], points: ['slide', 'space', 'compact'] },
+      { id: 's_fronx', maker: 'スズキ', name: 'スズキ フロンクス', body: 'suv', priceMan: 255, fuel: 19.0, seats: 5, awd: true, slideDoor: false, safety: true, sunroof: false, resaleFactor: 1.10, purpose: ['commute', 'long', 'snow'], points: ['design', 'compact', 'safety'] },
+
+      // ダイハツ
+      { id: 'd_mira_es', maker: 'ダイハツ', name: 'ダイハツ ミライース', body: 'kei', priceMan: 105, fuel: 25.0, seats: 4, awd: true, slideDoor: false, safety: true, sunroof: false, resaleFactor: 0.94, purpose: ['commute', 'shopping'], points: ['fuel', 'compact'] },
+      { id: 'd_tanto', maker: 'ダイハツ', name: 'ダイハツ タント', body: 'kei', priceMan: 165, fuel: 22.7, seats: 4, awd: true, slideDoor: true, safety: true, sunroof: false, resaleFactor: 1.05, purpose: ['family', 'shopping'], points: ['slide', 'space', 'safety'] },
+      { id: 'd_move_canbus', maker: 'ダイハツ', name: 'ダイハツ ムーヴ キャンバス', body: 'kei', priceMan: 165, fuel: 22.9, seats: 4, awd: true, slideDoor: true, safety: true, sunroof: false, resaleFactor: 1.06, purpose: ['shopping', 'commute'], points: ['slide', 'design', 'compact'] },
+      { id: 'd_taft', maker: 'ダイハツ', name: 'ダイハツ タフト', body: 'kei', priceMan: 160, fuel: 21.4, seats: 4, awd: true, slideDoor: false, safety: true, sunroof: true, resaleFactor: 1.08, purpose: ['commute', 'snow'], points: ['design', 'compact'] },
+      { id: 'd_rocky', maker: 'ダイハツ', name: 'ダイハツ ロッキー', body: 'suv', priceMan: 195, fuel: 28.0, seats: 5, awd: true, slideDoor: false, safety: true, sunroof: false, resaleFactor: 1.06, purpose: ['commute', 'snow'], points: ['fuel', 'compact', 'design'] },
+
+      // マツダ
+      { id: 'm_mazda2', maker: 'マツダ', name: 'マツダ MAZDA2', body: 'compact', priceMan: 195, fuel: 25.2, seats: 5, awd: true, slideDoor: false, safety: true, sunroof: false, resaleFactor: 0.96, purpose: ['commute', 'shopping'], points: ['fuel', 'design', 'compact'] },
+      { id: 'm_mazda3', maker: 'マツダ', name: 'マツダ MAZDA3', body: 'sedan', priceMan: 260, fuel: 19.6, seats: 5, awd: true, slideDoor: false, safety: true, sunroof: true, resaleFactor: 0.98, purpose: ['commute', 'long'], points: ['design', 'safety'] },
+      { id: 'm_cx30', maker: 'マツダ', name: 'マツダ CX-30', body: 'suv', priceMan: 285, fuel: 18.8, seats: 5, awd: true, slideDoor: false, safety: true, sunroof: true, resaleFactor: 1.02, purpose: ['commute', 'long', 'snow'], points: ['design', 'safety'] },
+      { id: 'm_cx5', maker: 'マツダ', name: 'マツダ CX-5', body: 'suv', priceMan: 325, fuel: 16.8, seats: 5, awd: true, slideDoor: false, safety: true, sunroof: true, resaleFactor: 1.04, purpose: ['family', 'long', 'snow'], points: ['space', 'design', 'safety'] },
+      { id: 'm_cx60', maker: 'マツダ', name: 'マツダ CX-60', body: 'suv', priceMan: 390, fuel: 21.1, seats: 5, awd: true, slideDoor: false, safety: true, sunroof: true, resaleFactor: 1.02, purpose: ['long', 'snow'], points: ['design', 'fuel', 'safety'] },
+
+      // スバル
+      { id: 'sb_impreza', maker: 'スバル', name: 'スバル インプレッサ', body: 'compact', priceMan: 255, fuel: 17.0, seats: 5, awd: true, slideDoor: false, safety: true, sunroof: true, resaleFactor: 1.00, purpose: ['commute', 'long', 'snow'], points: ['safety', 'design'] },
+      { id: 'sb_crosstrek', maker: 'スバル', name: 'スバル クロストレック', body: 'suv', priceMan: 285, fuel: 18.9, seats: 5, awd: true, slideDoor: false, safety: true, sunroof: true, resaleFactor: 1.08, purpose: ['snow', 'long', 'commute'], points: ['safety', 'design', 'space'] },
+      { id: 'sb_forester', maker: 'スバル', name: 'スバル フォレスター', body: 'suv', priceMan: 330, fuel: 18.8, seats: 5, awd: true, slideDoor: false, safety: true, sunroof: true, resaleFactor: 1.08, purpose: ['snow', 'family', 'long'], points: ['space', 'safety', 'design'] },
+      { id: 'sb_layback', maker: 'スバル', name: 'スバル レイバック', body: 'wagon', priceMan: 400, fuel: 13.6, seats: 5, awd: true, slideDoor: false, safety: true, sunroof: true, resaleFactor: 1.06, purpose: ['long', 'snow'], points: ['safety', 'space', 'design'] },
+
+      // 三菱
+      { id: 'mt_ek_x', maker: '三菱', name: '三菱 eKクロス', body: 'kei', priceMan: 170, fuel: 21.2, seats: 4, awd: true, slideDoor: false, safety: true, sunroof: false, resaleFactor: 0.96, purpose: ['commute', 'shopping'], points: ['design', 'compact', 'safety'] },
+      { id: 'mt_delica_mini', maker: '三菱', name: '三菱 デリカミニ', body: 'kei', priceMan: 205, fuel: 20.9, seats: 4, awd: true, slideDoor: true, safety: true, sunroof: false, resaleFactor: 1.14, purpose: ['family', 'snow', 'shopping'], points: ['slide', 'design', 'safety'] },
+      { id: 'mt_delica_d5', maker: '三菱', name: '三菱 デリカD:5', body: 'minivan', priceMan: 430, fuel: 13.6, seats: 8, awd: true, slideDoor: true, safety: true, sunroof: false, resaleFactor: 1.24, purpose: ['family', 'snow', 'long'], points: ['slide', 'space', 'design'] },
+      { id: 'mt_outlander', maker: '三菱', name: '三菱 アウトランダーPHEV', body: 'suv', priceMan: 520, fuel: 19.0, seats: 7, awd: true, slideDoor: false, safety: true, sunroof: true, resaleFactor: 1.08, purpose: ['family', 'long', 'snow'], points: ['space', 'safety', 'design'] }
+    ];
+
+    let latestTarget = { priceMan: 220, fuel: 28.0 };
+    let latestCurrentFuel = 16.0;
+
+    function switchTab(tabId) {
+      ['tabDiagnose', 'tabRecommend', 'tabLoan'].forEach((id) => {
+        document.getElementById(id).classList.toggle('hidden', id !== tabId);
+      });
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const active = btn.dataset.tab === tabId;
+        btn.className = active
+          ? 'nav-btn py-2.5 flex flex-col items-center gap-0.5 text-blue-700'
+          : 'nav-btn py-2.5 flex flex-col items-center gap-0.5 text-slate-400';
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    function populateCarSelect(makerFilter) {
+      const select = document.getElementById('carId');
+      const filtered = makerFilter === 'all'
+        ? VEHICLES
+        : VEHICLES.filter((v) => v.maker === makerFilter);
+
+      select.innerHTML =
+        '<option value="other">その他・不明（標準）</option>' +
+        filtered.map((v) => '<option value="' + v.id + '">' + v.name + '</option>').join('');
+    }
+
+    function estimateTradeInMan(vehicle, age, mileage, basePriceMan) {
+      const base = Number(basePriceMan) > 0 ? Number(basePriceMan) : (vehicle ? vehicle.priceMan : 200);
+      const resale = vehicle ? vehicle.resaleFactor : 1.0;
+      const ageFactor = Math.max(0.08, Math.pow(0.84, Math.max(0, age)));
+      const mileageFactor = Math.max(0.35, 1 - Math.max(0, mileage - 20000) / 220000);
+      return Math.max(5, Math.round(base * ageFactor * mileageFactor * resale));
+    }
+
+    function buildUsedCarLinks(carName, cond) {
+      const parts = [carName];
+      if (cond.prefecture && cond.prefecture !== 'all') parts.push(cond.prefecture);
+      if (cond.sunroofRequired) parts.push('サンルーフ');
+      if (cond.noRepairRequired) parts.push('修復歴なし');
+      if (cond.inspectionIncluded) parts.push('車検あり');
+      if (cond.maxMileageMan) parts.push(cond.maxMileageMan + '万km以下');
+      if (cond.maxYearOld) parts.push(cond.maxYearOld + '年落ち以内');
+      const query = parts.join(' ');
+
+      return {
+        carsensor: 'https://www.google.com/search?q=' + encodeURIComponent('site:carsensor.net ' + query),
+        goonet: 'https://www.google.com/search?q=' + encodeURIComponent('site:goo-net.com ' + query)
+      };
+    }
+
+    function calcEcoEffect(currentFuel, targetFuel, annualKm, gasPriceYen) {
+      const cf = Math.max(1, Number(currentFuel) || 16);
+      const tf = Math.max(1, Number(targetFuel) || 20);
+      const km = Math.max(0, Number(annualKm) || 10000);
+      const gas = Math.max(0, Number(gasPriceYen) || 175);
+
+      const currentAnnualGasYen = Math.round((km / cf) * gas);
+      const targetAnnualGasYen = Math.round((km / tf) * gas);
+      const annualDiffYen = currentAnnualGasYen - targetAnnualGasYen;
+
+      return {
+        currentFuel: cf,
+        fuelDiff: Number((tf - cf).toFixed(1)),
+        currentMonthlyGasYen: Math.round(currentAnnualGasYen / 12),
+        targetMonthlyGasYen: Math.round(targetAnnualGasYen / 12),
+        monthlyDiffYen: Math.round(annualDiffYen / 12),
+        annualDiffYen: annualDiffYen,
+        threeYearDiffYen: annualDiffYen * 3
+      };
+    }
+
+    function getEffectiveCurrentFuel() {
+      const inputVal = Number(document.getElementById('currentFuel').value);
+      if (inputVal > 0) return inputVal;
+      const carId = document.getElementById('carId').value;
+      const found = VEHICLES.find((v) => v.id === carId);
+      if (found) return Math.max(8, Number((found.fuel * 0.82).toFixed(1)));
+      return latestCurrentFuel || 16.0;
+    }
+
+    function diagnoseCar(payload) {
+      const car = VEHICLES.find((v) => v.id === payload.carId) || null;
+      const age = Math.max(0, Number(payload.age) || 0);
+      const mileage = Math.max(0, Number(payload.mileage) || 0);
+      const monthsToInspection = Math.max(0, Number(payload.monthsToInspection) || 0);
+      const annualKm = Math.max(1000, Number(payload.annualKm) || 10000);
+      const gasPriceYen = Math.max(100, Number(payload.gasPriceYen) || 175);
+      const concerns = Array.isArray(payload.concerns) ? payload.concerns : [];
+
+      const effectiveCurrentFuel = Number(payload.currentFuel) > 0
+        ? Number(payload.currentFuel)
+        : (car ? Math.max(8, Number((car.fuel * 0.82).toFixed(1))) : 16.0);
+
+      const autoTradeIn = estimateTradeInMan(car, age, mileage, payload.basePriceMan);
+      const appliedTradeIn = payload.manualTradeIn !== null && payload.manualTradeIn !== undefined
+        ? Math.max(0, Number(payload.manualTradeIn))
+        : autoTradeIn;
+
+      const futureTradeIn3Years = estimateTradeInMan(car, age + 3, mileage + annualKm * 3, payload.basePriceMan);
+      const keepDepreciation3YearsMan = Math.max(0, appliedTradeIn - futureTradeIn3Years);
+
+      const concernCostMan = concerns.reduce((sum, key) => sum + (CONCERN_COSTS[key] || CONCERN_COSTS.other), 0);
+      const inspectionCount3Y = monthsToInspection <= 36 ? 2 : 1;
+      const inspectionCostMan = inspectionCount3Y * 11;
+      const fuel3YearsMan = Math.round(((annualKm * 3) / effectiveCurrentFuel) * gasPriceYen / 10000);
+      const taxAndInsurance3YMan = (car && car.body === 'kei' ? 18 : 30) * 3;
+      const repairRiskMan = Math.round(concernCostMan + (age >= 8 ? 10 : 4));
+      const totalKeep3Y = inspectionCostMan + fuel3YearsMan + taxAndInsurance3YMan + repairRiskMan + keepDepreciation3YearsMan;
+
+      const targetPriceMan = Number(payload.targetPriceMan) || 220;
+      const targetFuel = Number(payload.targetFuel) || 25.0;
+      const targetFuel3YMan = Math.round(((annualKm * 3) / targetFuel) * gasPriceYen / 10000);
+      const netPurchaseMan = Math.max(50, targetPriceMan - appliedTradeIn);
+      const totalBuy3Y = Math.round(netPurchaseMan * 0.45 + targetFuel3YMan + taxAndInsurance3YMan);
+      const net3YearDiffMan = totalBuy3Y - totalKeep3Y;
+
+      const bAge = Math.min(25, Math.round(age * 2.2));
+      const bMileage = Math.min(25, Math.round(mileage / 4500));
+      const bInspection = monthsToInspection <= 6 ? 15 : (monthsToInspection <= 12 ? 8 : 0);
+      const bConcerns = Math.min(20, concerns.length * 5);
+      const bFuelGap = targetFuel > effectiveCurrentFuel ? Math.min(15, Math.round((targetFuel - effectiveCurrentFuel) * 1.2)) : 0;
+
+      const score = Math.min(98, Math.max(10, 10 + bAge + bMileage + bInspection + bConcerns + bFuelGap));
+      const verdict = score >= 70 ? '買い替え検討が有力' : (score >= 45 ? '条件次第で買い替えあり' : 'まずは乗り続け優勢');
+
+      const reasons = [];
+      if (age >= 9 || mileage >= 90000) reasons.push('年式・走行距離ともに消耗部品の交換サイクルに入りつつあります。');
+      if (concerns.length > 0) reasons.push('次回車検の懸念事項（' + concerns.length + '件）が重なっており、整備費が膨らみやすい状態です。');
+      if (targetFuel > effectiveCurrentFuel) reasons.push('実燃費が ' + effectiveCurrentFuel + 'km/L → ' + targetFuel + 'km/L に改善すると、3年燃料費を抑えられます。');
+      if (!reasons.length) reasons.push('現時点では大きな故障リスクが小さく、下取り目減りも穏やかです。');
+
+      return {
+        carLabel: car ? car.name : 'その他・不明（標準）',
+        score,
+        verdict,
+        effectiveCurrentFuel,
+        annualKm,
+        gasPriceYen,
+        appliedTradeIn,
+        futureTradeIn3Years,
+        keepDepreciation3YearsMan,
+        breakdown: { age: bAge, mileage: bMileage, inspection: bInspection, concerns: bConcerns, fuelGap: bFuelGap },
+        keepCostBreakdown: { inspection: inspectionCostMan, fuel3Years: fuel3YearsMan, taxAndInsurance: taxAndInsurance3YMan, repairRisk: repairRiskMan, total3Years: totalKeep3Y },
+        buyComparison: { total3Years: totalBuy3Y, net3YearDiffMan },
+        reasons
+      };
+    }
+
+    function recommendVehicles(payload) {
+      const budgetMan = Number(payload.budgetMan) || 250;
+      const maker = payload.maker || 'any';
+      const bodyType = payload.bodyType || 'any';
+      const purposes = Array.isArray(payload.purposes) ? payload.purposes : [];
+      const minSeats = Number(payload.minSeats) || 4;
+      const drivetrain = payload.drivetrain || 'any';
+      const slideDoorRequired = Boolean(payload.slideDoorRequired);
+      const safetyRequired = Boolean(payload.safetyRequired);
+      const sunroofRequired = Boolean(payload.sunroofRequired);
+      const points = Array.isArray(payload.points) ? payload.points : [];
+
+      const currentFuel = Number(payload.currentFuel) || 16.0;
+      const annualKm = Number(payload.annualKm) || 10000;
+      const gasPriceYen = Number(payload.gasPriceYen) || 175;
+
+      const scored = VEHICLES
+        .filter((v) => v.seats >= minSeats)
+        .filter((v) => maker === 'any' || v.maker === maker)
+        .filter((v) => bodyType === 'any' || v.body === bodyType)
+        .filter((v) => drivetrain !== '4wd' || v.awd)
+        .filter((v) => !slideDoorRequired || v.slideDoor)
+        .filter((v) => !safetyRequired || v.safety)
+        .filter((v) => !sunroofRequired || v.sunroof)
+        .map((v) => {
+          let score = 60;
+          const badges = [];
+
+          const diff = Math.abs(v.priceMan - budgetMan);
+          if (v.priceMan <= budgetMan) {
+            score += Math.max(0, 20 - Math.round(diff / 20));
+            badges.push('予算内');
+          } else {
+            score -= Math.min(35, Math.round((v.priceMan - budgetMan) / 10));
+            badges.push('予算+' + (v.priceMan - budgetMan) + '万');
+          }
+
+          if (purposes.length > 0) {
+            const matchedPurposes = purposes.filter((p) => v.purpose.includes(p));
+            if (matchedPurposes.length > 0) {
+              score += Math.min(18, matchedPurposes.length * 6);
+              badges.push('用途一致 ' + matchedPurposes.length + '/' + purposes.length);
+            }
+          }
+
+          if (v.slideDoor) badges.push('スライドドア');
+          if (v.awd) badges.push('4WD対応');
+          if (v.sunroof) badges.push('サンルーフ設定');
+
+          points.forEach((p) => {
+            if (p === 'fuel' && v.fuel >= 24) score += 6;
+            else if (v.points.includes(p)) score += 6;
+          });
+
+          return Object.assign({}, v, {
+            matchScore: Math.min(99, Math.max(30, score)),
+            badges,
+            eco: calcEcoEffect(currentFuel, v.fuel, annualKm, gasPriceYen),
+            links: buildUsedCarLinks(v.name, payload)
+          });
+        })
+        .sort((a, b) => b.matchScore - a.matchScore)
+        .slice(0, 10);
+
+      return { recommendations: scored };
+    }
+
+    function simulateLoan(payload) {
+      const priceYen = Math.max(0, Number(payload.priceMan) || 0) * 10000;
+      const downYen = Math.max(0, Number(payload.downPaymentMan) || 0) * 10000;
+      const tradeInYen = Math.max(0, Number(payload.tradeInMan) || 0) * 10000;
+      const principalYen = Math.max(0, priceYen - downYen - tradeInYen);
+
+      const annualRate = Math.max(0, Number(payload.annualRate) || 0);
+      const years = Math.max(1, Number(payload.years) || 5);
+      const months = years * 12;
+      const monthlyRate = annualRate / 100 / 12;
+
+      let monthlyLoanYen = 0;
+      if (principalYen > 0) {
+        if (monthlyRate === 0) {
+          monthlyLoanYen = Math.round(principalYen / months);
+        } else {
+          const factor = Math.pow(1 + monthlyRate, months);
+          monthlyLoanYen = Math.round((principalYen * monthlyRate * factor) / (factor - 1));
+        }
+      }
+
+      const totalPaymentYen = monthlyLoanYen * months;
+      const totalInterestYen = Math.max(0, totalPaymentYen - principalYen);
+
+      const annualKm = Math.max(0, Number(payload.annualKm) || 0);
+      const fuelEfficiency = Math.max(1, Number(payload.fuelEfficiency) || 15);
+      const currentFuel = Math.max(1, Number(payload.currentFuel) || 16);
+      const gasPriceYen = Math.max(0, Number(payload.gasPriceYen) || 175);
+      const monthlyGasYen = Math.round(((annualKm / 12) / fuelEfficiency) * gasPriceYen);
+
+      return {
+        principalYen,
+        totalInterestYen,
+        monthlyLoanYen,
+        monthlyGasYen,
+        monthlyTotalYen: monthlyLoanYen + monthlyGasYen,
+        eco: calcEcoEffect(currentFuel, fuelEfficiency, annualKm, gasPriceYen)
+      };
+    }
+
+    // 初期化
+    (function initApp() {
+      document.getElementById('linkAppraisal').href = MONETIZE_LINKS.appraisal;
+      document.getElementById('linkInsurance').href = MONETIZE_LINKS.insurance;
+      document.getElementById('linkLoan').href = MONETIZE_LINKS.loan;
+
+      const makers = Array.from(new Set(VEHICLES.map((v) => v.maker)));
+      const currentMaker = document.getElementById('currentMaker');
+      const recMaker = document.getElementById('recMaker');
+      makers.forEach((m) => {
+        currentMaker.insertAdjacentHTML('beforeend', '<option value="' + m + '">' + m + '</option>');
+        recMaker.insertAdjacentHTML('beforeend', '<option value="' + m + '">' + m + '</option>');
+      });
+      populateCarSelect('all');
+    })();
+
+    document.getElementById('currentMaker').addEventListener('change', (e) => {
+      populateCarSelect(e.target.value);
+    });
+
+    document.getElementById('btnDiagnose').addEventListener('click', () => {
+      const concerns = Array.from(document.querySelectorAll('input[name="concern"]:checked')).map((el) => el.value);
+      const manualVal = document.getElementById('manualTradeIn').value;
+      const baseVal = document.getElementById('basePriceMan').value;
+      const fuelVal = document.getElementById('currentFuel').value;
+      const annualKm = Number(document.getElementById('currentAnnualKm').value) || 10000;
+      const gasPriceYen = Number(document.getElementById('currentGasPriceYen').value) || 175;
+
+      const data = diagnoseCar({
+        carId: document.getElementById('carId').value,
+        age: Number(document.getElementById('age').value),
+        mileage: Number(document.getElementById('mileage').value),
+        monthsToInspection: Number(document.getElementById('monthsToInspection').value),
+        basePriceMan: baseVal === '' ? null : Number(baseVal),
+        currentFuel: fuelVal === '' ? null : Number(fuelVal),
+        annualKm,
+        gasPriceYen,
+        targetPriceMan: latestTarget.priceMan,
+        targetFuel: latestTarget.fuel,
+        concerns,
+        manualTradeIn: manualVal === '' ? null : Number(manualVal)
+      });
+
+      latestCurrentFuel = data.effectiveCurrentFuel;
+      document.getElementById('headerTradeInBadge').textContent = data.appliedTradeIn + ' 万円';
+      document.getElementById('simTradeIn').value = data.appliedTradeIn;
+      document.getElementById('simAnnualKm').value = data.annualKm;
+      document.getElementById('simGasPrice').value = data.gasPriceYen;
+
+      const b = data.breakdown;
+      const k = data.keepCostBreakdown;
+      const c = data.buyComparison;
+      const reasonsHtml = (data.reasons || []).map((r) => '<li>' + r + '</li>').join('');
+
+      const diffText = c.net3YearDiffMan > 0
+        ? '買い替え側が3年実質 +' + c.net3YearDiffMan + '万円'
+        : '買い替え側が3年実質 ' + c.net3YearDiffMan + '万円（お得）';
+
+      const box = document.getElementById('diagnoseResult');
+      box.classList.remove('hidden');
+      box.innerHTML =
+        '<div class="rounded-xl bg-blue-700 text-white p-4 space-y-1.5">' +
+          '<div class="flex items-center justify-between gap-2">' +
+            '<span class="text-xs font-semibold text-blue-100">診断結果</span>' +
+            '<span class="text-xs font-bold bg-white/20 px-2.5 py-0.5 rounded-full">推奨度 ' + data.score + '%</span>' +
+          '</div>' +
+          '<p class="font-bold text-lg">' + data.verdict + '</p>' +
+          '<p class="text-xs text-blue-100">' + data.carLabel + ' ／ 実燃費 ' + data.effectiveCurrentFuel + 'km/L ／ 3年後下取り予測 ' + data.futureTradeIn3Years + '万円</p>' +
+        '</div>' +
+        '<div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">' +
+          '<div class="bg-blue-50 border border-blue-100 rounded-xl p-3">' +
+            '<p class="font-bold text-blue-900 mb-1">スコア内訳（基礎10pt）</p>' +
+            '<p>年式 +' + b.age + ' / 距離 +' + b.mileage + ' / 車検 +' + b.inspection + ' / 懸念 +' + b.concerns + ' / 燃費差 +' + b.fuelGap + '</p>' +
+          '</div>' +
+          '<div class="bg-blue-50 border border-blue-100 rounded-xl p-3">' +
+            '<p class="font-bold text-blue-900 mb-1">3年間コスト比較（燃料込）</p>' +
+            '<p>乗り続け：<strong>' + k.total3Years + '万円</strong>（車検' + k.inspection + '・燃料' + k.fuel3Years + '・税保' + k.taxAndInsurance + '・故障' + k.repairRisk + '）</p>' +
+            '<p>買い替え：<strong>' + c.total3Years + '万円</strong>（' + diffText + '）</p>' +
+          '</div>' +
+        '</div>' +
+        '<div class="bg-white border border-blue-100 rounded-xl p-3 text-xs">' +
+          '<p class="font-bold text-slate-800 mb-1">買い替え根拠（深掘り）</p>' +
+          '<ul class="list-disc pl-5 space-y-1 text-slate-700">' + reasonsHtml + '</ul>' +
+        '</div>' +
+        '<button type="button" onclick="switchTab(\'tabRecommend\')" class="w-full bg-blue-100 text-blue-800 font-bold py-2.5 rounded-xl text-sm hover:bg-blue-200">条件に合う車を探す →</button>';
+    });
+
+    document.getElementById('btnRecommend').addEventListener('click', () => {
+      const points = Array.from(document.querySelectorAll('input[name="point"]:checked')).map((el) => el.value);
+      const purposes = Array.from(document.querySelectorAll('input[name="purpose"]:checked')).map((el) => el.value);
+      const currentFuel = getEffectiveCurrentFuel();
+      const annualKm = Number(document.getElementById('currentAnnualKm').value) || 10000;
+      const gasPriceYen = Number(document.getElementById('currentGasPriceYen').value) || 175;
+
+      const data = recommendVehicles({
+        budgetMan: Number(document.getElementById('budgetMan').value),
+        maker: document.getElementById('recMaker').value,
+        bodyType: document.getElementById('bodyType').value,
+        purposes,
+        minSeats: Number(document.getElementById('minSeats').value),
+        drivetrain: document.getElementById('drivetrain').value,
+        slideDoorRequired: document.getElementById('slideDoorRequired').checked,
+        safetyRequired: document.getElementById('safetyRequired').checked,
+        sunroofRequired: document.getElementById('sunroofRequired').checked,
+        prefecture: document.getElementById('prefecture').value,
+        maxYearOld: document.getElementById('maxYearOld').value,
+        maxMileageMan: document.getElementById('maxMileageMan').value,
+        noRepairRequired: document.getElementById('noRepairRequired').checked,
+        inspectionIncluded: document.getElementById('inspectionIncluded').checked,
+        currentFuel,
+        annualKm,
+        gasPriceYen,
+        points
+      });
+
+      const container = document.getElementById('recommendResult');
+      const list = data.recommendations || [];
+      if (!list.length) {
+        container.innerHTML = '<div class="p-4 border border-amber-200 rounded-xl bg-amber-50 text-amber-800 text-xs">条件に一致する車両がありませんでした。サンルーフ必須やボディタイプを緩めて再検索してください。</div>';
+        return;
+      }
+
+      container.innerHTML = list
+        .map((v) => {
+          const safeName = v.name.replace(/'/g, '');
+          const badgeHtml = (v.badges || [])
+            .map((b) => '<span class="inline-block bg-blue-100 text-blue-800 text-[10px] font-bold px-2 py-0.5 rounded-full">' + b + '</span>')
+            .join(' ');
+          const eco = v.eco || { annualDiffYen: 0, threeYearDiffYen: 0, fuelDiff: 0 };
+          const isSaving = eco.annualDiffYen >= 0;
+          const ecoClass = isSaving ? 'text-emerald-800 bg-emerald-50 border-emerald-200' : 'text-amber-800 bg-amber-50 border-amber-200';
+          const ecoText = isSaving
+            ? '燃費 ' + (eco.fuelDiff >= 0 ? '+' : '') + eco.fuelDiff + 'km/L → 年間 約' + eco.annualDiffYen.toLocaleString() + '円お得（3年で 約' + eco.threeYearDiffYen.toLocaleString() + '円）'
+            : '燃費 ' + eco.fuelDiff + 'km/L → 年間 約' + Math.abs(eco.annualDiffYen).toLocaleString() + '円増（3年で 約' + Math.abs(eco.threeYearDiffYen).toLocaleString() + '円増）';
+
+          return (
+            '<div class="border border-blue-100 rounded-2xl p-3.5 bg-white shadow-sm space-y-2.5">' +
+              '<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">' +
+                '<div class="space-y-1">' +
+                  '<div class="flex items-center flex-wrap gap-2">' +
+                    '<span class="font-bold text-slate-900">' + v.name + '</span>' +
+                    '<span class="text-[11px] font-bold text-white bg-blue-600 px-2 py-0.5 rounded-full">一致 ' + v.matchScore + '%</span>' +
+                  '</div>' +
+                  '<p class="text-xs text-slate-500">目安 ' + v.priceMan + '万円 ／ 燃費 ' + v.fuel + 'km/L</p>' +
+                  '<div class="flex flex-wrap gap-1 pt-0.5">' + badgeHtml + '</div>' +
+                '</div>' +
+                '<button type="button" onclick="selectVehicleForLoan(\'' + safeName + '\',' + v.priceMan + ',' + v.fuel + ')" class="w-full sm:w-auto text-center bg-blue-700 text-white text-xs px-4 py-2.5 rounded-xl font-bold hover:bg-blue-800 shrink-0">ローン試算へ</button>' +
+              '</div>' +
+              '<div class="text-xs border rounded-xl px-3 py-2 ' + ecoClass + '">' +
+                '<strong>現車比較（' + currentFuel + 'km/L比）：</strong>' + ecoText +
+              '</div>' +
+              '<div class="grid grid-cols-2 gap-2">' +
+                '<a href="' + v.links.carsensor + '" target="_blank" rel="noopener noreferrer" class="text-center text-xs bg-sky-600 hover:bg-sky-700 text-white font-bold px-3 py-2 rounded-xl">カーセンサー ↗</a>' +
+                '<a href="' + v.links.goonet + '" target="_blank" rel="noopener noreferrer" class="text-center text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-3 py-2 rounded-xl">グーネット ↗</a>' +
+              '</div>' +
+            '</div>'
+          );
+        })
+        .join('');
+    });
+
+    function selectVehicleForLoan(name, priceMan, fuel) {
+      latestTarget = { priceMan, fuel };
+      document.getElementById('selectedVehicleLabel').textContent = name + '（約' + priceMan + '万円 / ' + fuel + 'km/L）';
+      document.getElementById('simPrice').value = priceMan;
+      document.getElementById('simFuel').value = fuel;
+
+      switchTab('tabLoan');
+      document.getElementById('btnSimulate').click();
+    }
+
+    document.getElementById('btnSimulate').addEventListener('click', () => {
+      const currentFuel = getEffectiveCurrentFuel();
+      const data = simulateLoan({
+        priceMan: Number(document.getElementById('simPrice').value),
+        downPaymentMan: Number(document.getElementById('simDown').value),
+        tradeInMan: Number(document.getElementById('simTradeIn').value),
+        annualRate: Number(document.getElementById('simRate').value),
+        years: Number(document.getElementById('simYears').value),
+        annualKm: Number(document.getElementById('simAnnualKm').value),
+        fuelEfficiency: Number(document.getElementById('simFuel').value),
+        currentFuel,
+        gasPriceYen: Number(document.getElementById('simGasPrice').value)
+      });
+
+      const box = document.getElementById('simResult');
+      box.classList.remove('hidden');
+      const eco = data.eco;
+      const ecoBanner = eco.annualDiffYen >= 0
+        ? '<p class="text-xs bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-xl p-3"><strong>経済効果（現車 ' + eco.currentFuel + 'km/L 比）：</strong>ガソリン代が <strong>毎月 約' + eco.monthlyDiffYen.toLocaleString() + '円 / 年間 約' + eco.annualDiffYen.toLocaleString() + '円 / 3年間 約' + eco.threeYearDiffYen.toLocaleString() + '円 お得</strong> になります。</p>'
+        : '<p class="text-xs bg-amber-50 border border-amber-200 text-amber-900 rounded-xl p-3"><strong>経済効果（現車 ' + eco.currentFuel + 'km/L 比）：</strong>ガソリン代が <strong>毎月 約' + Math.abs(eco.monthlyDiffYen).toLocaleString() + '円 / 年間 約' + Math.abs(eco.annualDiffYen).toLocaleString() + '円 / 3年間 約' + Math.abs(eco.threeYearDiffYen).toLocaleString() + '円 増加</strong> する見込みです。</p>';
+
+      box.innerHTML =
+        '<div class="rounded-xl bg-gradient-to-r from-blue-700 to-indigo-600 text-white p-4 space-y-1">' +
+          '<p class="text-xs text-blue-100">毎月の実質負担額</p>' +
+          '<p class="text-2xl font-extrabold">' + data.monthlyTotalYen.toLocaleString() + '<span class="text-sm font-semibold ml-1">円 / 月</span></p>' +
+          '<p class="text-xs text-blue-100">ローン返済 ' + data.monthlyLoanYen.toLocaleString() + '円 ＋ ガソリン代 ' + data.monthlyGasYen.toLocaleString() + '円</p>' +
+        '</div>' +
+        '<div class="grid grid-cols-2 gap-2 text-xs">' +
+          '<div class="bg-blue-50 border border-blue-100 rounded-xl p-3"><p class="text-slate-500">借入元本</p><p class="font-bold text-slate-900 text-sm">' + data.principalYen.toLocaleString() + '円</p></div>' +
+          '<div class="bg-blue-50 border border-blue-100 rounded-xl p-3"><p class="text-slate-500">金利総額</p><p class="font-bold text-slate-900 text-sm">' + data.totalInterestYen.toLocaleString() + '円</p></div>' +
+        '</div>' +
+        ecoBanner;
+    });
+
+    (function initScaleControls() {
+      const STORAGE_KEY = 'carlife_ui_scale';
+      const btns = document.querySelectorAll('.scale-btn');
+
+      function applyScale(scale) {
+        const val = Number(scale) || 1;
+        document.documentElement.style.setProperty('--ui-scale', String(val));
+        try { localStorage.setItem(STORAGE_KEY, String(val)); } catch (_) {}
+
+        btns.forEach((btn) => {
+          const active = Number(btn.dataset.scale) === val;
+          btn.className = active
+            ? 'scale-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-white text-blue-800'
+            : 'scale-btn px-2.5 py-1 rounded-full text-[11px] font-bold text-blue-100';
+        });
+      }
+
+      btns.forEach((btn) => {
+        btn.addEventListener('click', () => applyScale(btn.dataset.scale));
+      });
+
+      let saved = 1;
+      try { saved = Number(localStorage.getItem(STORAGE_KEY)) || 1; } catch (_) {}
+      applyScale(saved);
+    })();
+  </script>
+</body>
+</html>
